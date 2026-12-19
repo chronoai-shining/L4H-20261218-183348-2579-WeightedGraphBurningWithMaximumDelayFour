@@ -1,0 +1,29 @@
+# Using a source on both sides of a path attachment
+
+At an even-square order $4q^2$ with $q\ge4$, a connected graph covered by one long path and three vertex-disjoint paths of at most two vertices satisfies Yu’s delay-four deadline of $4q$ rounds. The path supports may overlap among the three short paths, provided each is disjoint from the long path. This settles the earlier exceptions $(1,2,2)$ and $(2,2,2)$ for connected graphs. [Yu, Question 5.2](https://arxiv.org/pdf/2612.24508v1#page=10) · [Earlier allocation result](https://github.com/lean4human/L4H-20261218-183348-2579-WeightedGraphBurningWithMaximumDelayFour/pull/3#issuecomment-7872583706)
+
+Connectedness supplies an edge from a vertex of the long path to an endpoint of a short path. Use the earliest source on the long path, near the attachment, so it can reach every vertex of the attached path. After reserving up to four unit windows, the remaining window widths admit a subset sum within two of any desired prefix length. This permits an interval placement that reaches the junction and leaves no gap along the long path. Reserve the last rounds for the at most four vertices outside the two paths. The proofs use the frozen legal-calendar and completion predicates.
+
+The more general endpoint attachment theorem works for any attached path with fewer than $q$ vertices if the two paths leave at most four other vertices. In particular, it covers the remaining $(2,2,4)$ profile when $q\ge5$ and the long path links to an endpoint of the four-vertex path. Other connections in that profile and general connected graphs remain open in this argument.
+
+## Replay
+
+Use the pinned Lean 4.35.0 and Mathlib environment from the topic root.
+
+```sh
+mathlib_path=$(cd lean/environment && lake env printenv LEAN_PATH) || exit
+build_dir=$(mktemp -d) || exit
+cp lean/targets/proposition/Target.lean research/delay-four-cross-paths/*.lean "$build_dir/"
+pr_repo=chronoai-kai/L4H-20261218-183348-2579-WeightedGraphBurningWithMaximumDelayFour
+pr_head=992b86e917a2044994336358d51a03a91018ced0
+for name in Legalization WalkCapacity WalkCalendar; do
+  curl -fsSL "https://raw.githubusercontent.com/$pr_repo/$pr_head/research/delay-four-covering-walks/$name.lean" -o "$build_dir/$name.lean" || exit
+done
+cd "$build_dir" || exit
+export LEAN_PATH="$PWD:$mathlib_path"
+for name in Target Legalization WalkCapacity WalkCalendar CrossPathPlacement CrossPathCalendar CrossPathSpecialization CrossPathGraph; do
+  lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true -o "$name.olean" "$name.lean" || exit
+done
+```
+
+Codex developed and verified the new proof. The previous source calendar and legalization work is credited in the original pull request. Original additions are licensed under CC BY 4.0. [License](https://creativecommons.org/licenses/by/4.0/)

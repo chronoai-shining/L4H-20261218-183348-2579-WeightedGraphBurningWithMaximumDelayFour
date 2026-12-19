@@ -37,3 +37,11 @@ The remaining even-square case has shorter path sizes $(2,2,4)$. A boundary edge
 For the combined theorem, include the Lean files in `research/delay-four-even-squares` in the replay directory. After building the modules above, use the same Lean command to build `FourPaths`, `EvenSquareAllocation`, `Order64Witnesses`, `Order64Check`, `EvenSquareCalendar`, `LastProfile`, `LastProfileApplication`, `Order64Certificates`, `Order64Verify`, `Order64Graph`, and `AllFourPaths` in that order. For both order-64 witness files, add `-DmaxRecDepth=8192`. The combined result is `DelayFour.connected_four_paths_ge_sixty_four`.
 
 At order 64 the final profile consists of paths with 56, 2, 2, and 4 vertices. The Lean kernel checks 448 calendars, one per possible boundary edge from the longest path to a short path. Each calendar supplies a source and a route for every vertex. The graph theorem transports the certificates to any graph with this path cover and a suitable boundary edge. Connectedness supplies that edge. Run the included Python generator followed by the Lean checks to independently reproduce the certificate table.
+
+## All orders for connected four-path covers
+
+The declaration `DelayFour.connected_four_path_bound` proves Yu’s delay-four deadline at every order for connected graphs covered by four vertex-disjoint paths. The previous theorem handles orders at least 64. The proof for smaller orders reuses the earlier interval allocation away from even squares and assigns one source per vertex at order four.
+
+At orders 16 and 36, Lean checks every sorted positive size profile. The profiles with exact disjoint interval allocations use the corresponding path calendars. Eleven remaining profiles require cross-path coverage. Connectedness supplies an edge from the shortest path to another path. Lean checks 396 calendars indexed by that boundary edge and verifies a route for every vertex under each calendar. The route lengths give activation within the prescribed round bound in the frozen model.
+
+Build the modules for the preceding theorem and then `SmallPathData`, `SmallPathPacking`, `SmallPathVerify`, and `FourPathBound`. Use the same trust-zero and warning settings. The included `generate-small.py` regenerates the certificate table. The graph bound without a four-path cover remains open.

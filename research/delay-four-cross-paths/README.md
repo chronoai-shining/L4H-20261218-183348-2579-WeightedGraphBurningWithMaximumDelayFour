@@ -27,3 +27,11 @@ done
 ```
 
 Codex developed and verified the new proof. The previous source calendar and legalization work is credited in the original pull request. Original additions are licensed under CC BY 4.0. [License](https://creativecommons.org/licenses/by/4.0/)
+
+## All connected four-path covers of order at least 100
+
+Lean verifies Yu’s delay-four bound for every connected graph of order at least 100 that has a cover by four vertex-disjoint paths. The unrestricted bound for connected graphs remains open.
+
+The remaining even-square case has shorter path sizes $(2,2,4)$. A boundary edge joins the long path to one of the short paths. When it reaches the four-vertex path, the oldest source spreads in both directions from the attachment. When it reaches a two-vertex path, a radius-one window covers three vertices of the four-vertex path, and three unit windows cover the other three vertices. The available windows then cover the long path on both sides of the oldest source. [Earlier four-path allocation proof](https://github.com/lean4human/L4H-20261218-183348-2579-WeightedGraphBurningWithMaximumDelayFour/pull/3#issuecomment-7868856293)
+
+For the combined theorem, include the Lean files in `research/delay-four-even-squares` in the replay directory. After building the modules above, use the same Lean command to build `FourPaths`, `EvenSquareAllocation`, `Order64Witnesses`, `Order64Check`, `EvenSquareCalendar`, `LastProfile`, `LastProfileApplication`, and `AllFourPaths` in that order. For the order-64 witness file, add `-DmaxRecDepth=8192`. The combined result is `DelayFour.connected_four_paths_ge_one_hundred`.

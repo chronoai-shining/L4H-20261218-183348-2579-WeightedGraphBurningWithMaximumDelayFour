@@ -6,7 +6,7 @@ namespace DelayFour
 open YuWeightedBurning
 open SimpleGraph
 
-private theorem walk_steps {V : Type*} {G : SimpleGraph V} {u v : V} (walk : G.Walk u v) :
+theorem walk_steps {V : Type*} {G : SimpleGraph V} {u v : V} (walk : G.Walk u v) :
     ∀ i, walk.getVert i = walk.getVert (i + 1) ∨ G.Adj (walk.getVert i) (walk.getVert (i + 1)) := by
   intro i
   by_cases hi : i < walk.length
@@ -14,7 +14,7 @@ private theorem walk_steps {V : Type*} {G : SimpleGraph V} {u v : V} (walk : G.W
   · exact Or.inl ((walk.getVert_of_length_le (i := i) (by omega)).trans
       ((walk.getVert_of_length_le (i := i + 1) (by omega)).symm))
 
-private theorem walk_index {V : Type*} {G : SimpleGraph V} {u v z : V}
+theorem walk_index {V : Type*} {G : SimpleGraph V} {u v z : V}
     (walk : G.Walk u v) (present : z ∈ walk.support) :
     ∃ i < walk.length + 1, walk.getVert i = z := by
   obtain ⟨i, eq, le⟩ := Walk.mem_support_iff_exists_getVert.mp present

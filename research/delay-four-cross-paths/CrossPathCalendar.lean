@@ -74,23 +74,23 @@ theorem reaches_attached_walk {S : Calendar V} {k j a c d : ℕ}
   intro i hi
   exact active_later (active i) (by dsimp [early]; omega)
 
-/-- Any untouched slots can keep their prescribed sources. The two indicated
-walks are covered by the remaining earlier slots and the oldest source. -/
-theorem calendar_covers_cross_paths (main attached : ℕ → V)
+/-- Reserve the earliest source near an attachment and cover the main walk
+while preserving the chosen slots for other vertices. -/
+theorem calendar_covers_main (main : ℕ → V)
     (mainSteps : ∀ i, main i = main (i + 1) ∨ G.Adj (main i) (main (i + 1)))
-    (shortSteps : ∀ i, attached i = attached (i + 1) ∨ G.Adj (attached i) (attached (i + 1)))
     (delays : ∀ v, w v ≤ 4)
     (take : ℕ → Prop) [DecidablePred take] (oldest : ℕ)
     (available : ∀ j, 5 ≤ j → j < oldest → take j)
     (retained : ℕ → Option V)
-    {length a d : ℕ} (on_path : a < length) (link : G.Adj (main a) (attached 0))
+    {length a d : ℕ} (on_path : a < length)
     (room : d ≤ oldest / 4) (width : 2 ≤ 2 * (oldest / 4) - d)
     (balance : length + d =
       (∑ j ∈ availableWindows take oldest, oddWidth j) + oddWidth oldest) :
     ∃ S : Calendar V,
       (∀ j < oldest, ¬ take j → S (oldest - j) = retained j) ∧
       (∀ i < length, ActiveBy G w S (oldest + 1) (main i)) ∧
-      (∀ i < d, ActiveBy G w S (oldest + 1) (attached i)) := by
+      ∃ center, S 0 = some (main center) ∧
+        center ≤ a + (oldest / 4 - d) ∧ a ≤ center + (oldest / 4 - d) := by
   classical
   let pool := availableWindows take oldest
   obtain ⟨leftWindows, incl, center, _, nearLeft, nearRight, midLeft, midRight⟩ :=
@@ -113,8 +113,7 @@ theorem calendar_covers_cross_paths (main attached : ℕ → V)
     simpa [pool, availableWindows] using hj
   have special : S (oldest + 1 - 1 - oldest) = some (main center) := by
     simpa [sourceFor] using sourceEq oldest le_rfl
-  refine ⟨S, ?_, ?_, reaches_attached_walk main attached mainSteps shortSteps link delays
-    (by omega) room special nearLeft nearRight⟩
+  refine ⟨S, ?_, ?_, ⟨center, by simpa using special, nearLeft, nearRight⟩⟩
   · intro j hj notTaken
     have absent : j ∉ pool := fun h => notTaken (poolFacts h).2
     have leftAbsent : j ∉ leftWindows := fun h => absent (incl h)
@@ -139,6 +138,29 @@ theorem calendar_covers_cross_paths (main attached : ℕ → V)
         omega
       · change center ≤ leftSize + oldest / 4 at midLeft
         omega
+
+/-- Any untouched slots can keep their prescribed sources. The two indicated
+walks are covered by the remaining earlier slots and the oldest source. -/
+theorem calendar_covers_cross_paths (main attached : ℕ → V)
+    (mainSteps : ∀ i, main i = main (i + 1) ∨ G.Adj (main i) (main (i + 1)))
+    (shortSteps : ∀ i, attached i = attached (i + 1) ∨ G.Adj (attached i) (attached (i + 1)))
+    (delays : ∀ v, w v ≤ 4)
+    (take : ℕ → Prop) [DecidablePred take] (oldest : ℕ)
+    (available : ∀ j, 5 ≤ j → j < oldest → take j)
+    (retained : ℕ → Option V)
+    {length a d : ℕ} (on_path : a < length) (link : G.Adj (main a) (attached 0))
+    (room : d ≤ oldest / 4) (width : 2 ≤ 2 * (oldest / 4) - d)
+    (balance : length + d =
+      (∑ j ∈ availableWindows take oldest, oddWidth j) + oddWidth oldest) :
+    ∃ S : Calendar V,
+      (∀ j < oldest, ¬ take j → S (oldest - j) = retained j) ∧
+      (∀ i < length, ActiveBy G w S (oldest + 1) (main i)) ∧
+      (∀ i < d, ActiveBy G w S (oldest + 1) (attached i)) := by
+  obtain ⟨S, preserved, covers, center, source, left, right⟩ :=
+    calendar_covers_main main mainSteps delays take oldest available retained on_path room width balance
+  refine ⟨S, preserved, covers, ?_⟩
+  exact reaches_attached_walk main attached mainSteps shortSteps link delays
+    (show oldest < oldest + 1 by omega) room (by simpa using source) left right
 
 end DelayFour
 

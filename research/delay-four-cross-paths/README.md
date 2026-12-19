@@ -45,3 +45,9 @@ The declaration `DelayFour.connected_four_path_bound` proves Yu’s delay-four d
 At orders 16 and 36, Lean checks every sorted positive size profile. The profiles with exact disjoint interval allocations use the corresponding path calendars. Eleven remaining profiles require cross-path coverage. Connectedness supplies an edge from the shortest path to another path. Lean checks 396 calendars indexed by that boundary edge and verifies a route for every vertex under each calendar. The route lengths give activation within the prescribed round bound in the frozen model.
 
 Build the modules for the preceding theorem and then `SmallPathData`, `SmallPathPacking`, `SmallPathVerify`, and `FourPathBound`. Use the same trust-zero and warning settings. The included `generate-small.py` regenerates the certificate table. The graph bound without a four-path cover remains open.
+
+## Connected graphs with independence number at most four
+
+The declaration `DelayFour.connected_independence_at_most_four` proves Yu’s bound for every connected graph whose independent sets have at most four vertices. Its hypothesis says that every five distinct vertices contain an adjacent pair. In a path partition with the fewest parts, the selected first vertices are independent. An edge between two first vertices would join the reversed first path to the second and decrease the number of parts. Thus there is a partition into at most four paths, as in the undirected case of the Gallai–Milgram path partition theorem.
+
+At order at least four, split paths into exactly four nonempty pieces and apply `DelayFour.connected_four_path_bound`. At smaller orders, assign each vertex its own source. To replay the corollary, build `IndependenceBound` after `FourPathBound` using the same Lean command and warning settings.
